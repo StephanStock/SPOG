@@ -216,7 +216,7 @@ def load_models(hdf, group, model, weight, params, phase_low, phase_up, string, 
         # (faster calculation and less ram use)
 
         df_load = df.loc[(df['phase'] >= phase_low) & (df['phase'] <= phase_up) & (df['color'] <= params['color_star'][0]+5*params['color_star'][1]) & (df['color'] >=
-                                                                                                                                                        params['color_star'][0]-5*params['color_star'][0]) & (df['ABL'] >= params['ABL_star']-5*params['ABL_star_err']) & (df['ABL'] <= params['ABL_star']+5*params['ABL_star_err'])]
+                                                                                                                                                        params['color_star'][0]-5*params['color_star'][1]) & (df['ABL'] >= params['ABL_star']-5*params['ABL_star_err']) & (df['ABL'] <= params['ABL_star']+5*params['ABL_star_err'])]
         mean_track = sp_calc.get_mean_track(df_load)
         mean_track['dm_weight'] = cell[(string, str(group[i][0]))] if cell is not None else 1.0
         # get_mean_track joins every two consecutive selected rows. If model rows between them were removed by the
