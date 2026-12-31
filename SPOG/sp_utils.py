@@ -223,6 +223,7 @@ def write_outputfile(df, params, sol_type, probability):
         df['L'] = 10**(df['logL'])
         df['T'] = 10**(df['logT'])
         df['log_age'] = np.log10(df['age'])
+        df['mass_loss'] = pd.Series.abs(df['mass_ZAMS']-df['mass_act'])
         result_list = []
         parameters = ['mass_act', 'mass_loss', 'Radius', 'logg_act', 'log_age', 'L', 'T', 'phase']
         for i in parameters:
