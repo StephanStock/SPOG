@@ -372,7 +372,7 @@ def main():
         hb_dataframe.to_hdf(params['save_path']+params['object_name'] +
                             '_posteriors.h5', key='HB')
         ms_dataframe.to_hdf(params['save_path']+params['object_name'] +
-                            '_posteriors.h5', key='MS', mode='w')
+                            '_posteriors.h5', key='MS')
         pms_dataframe.to_hdf(params['save_path']+params['object_name'] +
                              '_posteriors.h5', key='PMS')
         all_dataframe.to_hdf(params['save_path']+params['object_name'] +
