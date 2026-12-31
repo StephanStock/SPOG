@@ -29,8 +29,10 @@ def calc_prob(df, params):
 
     """
     df['IMF_weight'] = IMF_prior(df)
+    # each track is weighted by the width of its mass cell (mass grid is not evenly spaced)
+    dm_weight = df['dm_weight'] if 'dm_weight' in df else 1.0
     df['posterior_weight'] = np.exp(-((params['ABL_star']-df['ABL'])**2/params['ABL_star_err']**2)-((params['color_star'][0]-df['color'])**2/params['color_star'][1]**2)-(
-        (params['met_star'][0]-df['[FE/H]'])**2/params['met_star'][1]**2))*df['met_weight']*df['IMF_weight']*df['evol_weight']
+        (params['met_star'][0]-df['[FE/H]'])**2/params['met_star'][1]**2))*df['met_weight']*df['IMF_weight']*df['evol_weight']*dm_weight
     return df
 
 # get the mean value of section between evolutionary track points in

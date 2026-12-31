@@ -118,7 +118,37 @@ def download_models(out):
     return(output)
 
 
-def load_models(hdf, group, model, weight, params, phase_low, phase_up, string):
+def mass_cell_widths(groups):
+    """Width of the mass interval that every evolutionary track represents in the mass grid.
+
+    The track grid is not evenly spaced (e.g. 0.05 Msun between 1.6 and 1.9 Msun, 0.025 Msun elsewhere in the
+    professional grid), so a track in a coarse part represents a wider mass range than one in a fine part.
+
+    Parameters
+    ----------
+    groups : dict
+        {group name: list of (track name, dataset)} for the groups that form ONE evolutionary stage
+        (RGB: lowmass + highmass; HB: hb + highmass). The track name is the ZAMS mass.
+
+    Returns
+    -------
+    dict
+        {(group name, track name): cell width in Msun}. The width is half the distance to the lower neighbour plus
+        half the distance to the upper neighbour in the union of the groups; at the ends it is the gap to the single
+        neighbour.
+    """
+    ent = [(float(n), g, n) for g, items in groups.items() for n, _ in items]
+    u = np.unique(np.round([e[0] for e in ent], 6))
+    if len(u) < 2:
+        return {(g, n): 1.0 for _, g, n in ent}
+    w = np.empty(len(u))
+    w[1:-1] = 0.5 * (u[2:] - u[:-2])
+    w[0] = u[1] - u[0]
+    w[-1] = u[-1] - u[-2]
+    return {(g, n): float(w[np.searchsorted(u, round(m, 6))]) for m, g, n in ent}
+
+
+def load_models(hdf, group, model, weight, params, phase_low, phase_up, string, cell=None):
     """loads the relevant evolutionary models for posterior calculations and performs some necessary pre-calculations.
 
     Parameters
@@ -139,6 +169,9 @@ def load_models(hdf, group, model, weight, params, phase_low, phase_up, string):
         A float containing the upper evolutionary phase value for the models to be loaded.
     string : string
         A string containing information about the current evolutionary stage.
+    cell : dict, optional
+        Mass-cell widths from mass_cell_widths(), keyed by (string, track name). Stored in the column 'dm_weight'
+        (1.0 if None).
 
     Returns
     -------
@@ -164,6 +197,7 @@ def load_models(hdf, group, model, weight, params, phase_low, phase_up, string):
         df_load = df.loc[(df['phase'] >= phase_low) & (df['phase'] <= phase_up) & (df['color'] <= params['color_star'][0]+5*params['color_star'][1]) & (df['color'] >=
                                                                                                                                                         params['color_star'][0]-5*params['color_star'][0]) & (df['ABL'] >= params['ABL_star']-5*params['ABL_star_err']) & (df['ABL'] <= params['ABL_star']+5*params['ABL_star_err'])]
         mean_track = sp_calc.get_mean_track(df_load)
+        mean_track['dm_weight'] = cell[(string, str(group[i][0]))] if cell is not None else 1.0
         # get_mean_track joins every two consecutive selected rows. If model rows between them were removed by the
         # selection above (the track leaves and re-enters the box), the section is a chord across the removed part:
         # it lies off the track and carries the whole time spent outside the box as weight. Drop these sections.

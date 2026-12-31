@@ -236,16 +236,19 @@ def main():
             mass_group_pms = hdf.get(model+'/pms')
             mass_group_pms_items = list(mass_group_pms.items())
 
+            # mass cells of the tracks of one stage (RGB: lowmass + highmass, HB: hb + highmass)
+            cell_rgb = sp_utils.mass_cell_widths({'lowmass': mass_group_lowmass_items, 'highmass': mass_group_highmass_items})
+            cell_hb = sp_utils.mass_cell_widths({'hb': mass_group_hb_items, 'highmass': mass_group_highmass_items})
             if 'RGB' in params['evolutionary_stage_prior']:
                 metlist_rgb.append(sp_utils.load_models(hdf, mass_group_lowmass_items,
-                                                        model, weight, params, 6., 10.999, 'lowmass'))
+                                                        model, weight, params, 6., 10.999, 'lowmass', cell_rgb))
                 metlist_rgb.append(sp_utils.load_models(hdf, mass_group_highmass_items,
-                                                        model, weight, params, 6., 10.999, 'highmass'))
+                                                        model, weight, params, 6., 10.999, 'highmass', cell_rgb))
             if 'HB' in params['evolutionary_stage_prior']:
                 metlist_hb.append(sp_utils.load_models(hdf, mass_group_hb_items,
-                                                       model, weight, params, 1., 5., 'hb'))
+                                                       model, weight, params, 1., 5., 'hb', cell_hb))
                 metlist_hb.append(sp_utils.load_models(hdf, mass_group_highmass_items,
-                                                       model, weight, params, 11., 14.999, 'highmass'))
+                                                       model, weight, params, 11., 14.999, 'highmass', cell_hb))
             if 'MS' in params['evolutionary_stage_prior']:
                 metlist_ms.append(sp_utils.load_models(hdf, mass_group_ms_items,
                                                        model, weight, params, 5., 6., 'ms'))
