@@ -118,6 +118,27 @@ def download_models(out):
     return(output)
 
 
+def drop_duplicate_tracks(first, second):
+    """Remove from the list 'second' the tracks whose ZAMS mass (track name) also occurs in the list 'first'.
+
+    A track that is stored in two groups of the model grid (e.g. the same ZAMS mass in 'hb' and 'highmass' of one
+    metallicity) would otherwise be counted twice in the stage that loads both groups. The group listed first has
+    priority. Masses are compared after rounding to 6 decimals.
+
+    Parameters
+    ----------
+    first, second : list
+        Lists of (track name, dataset) as returned by list(group.items()).
+
+    Returns
+    -------
+    list
+        The entries of 'second' whose mass is not in 'first'.
+    """
+    masses = set(round(float(n), 6) for n, _ in first)
+    return [x for x in second if round(float(x[0]), 6) not in masses]
+
+
 def mass_cell_widths(groups):
     """Width of the mass interval that every evolutionary track represents in the mass grid.
 
