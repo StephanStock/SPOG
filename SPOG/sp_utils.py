@@ -163,7 +163,14 @@ def load_models(hdf, group, model, weight, params, phase_low, phase_up, string):
 
         df_load = df.loc[(df['phase'] >= phase_low) & (df['phase'] <= phase_up) & (df['color'] <= params['color_star'][0]+5*params['color_star'][1]) & (df['color'] >=
                                                                                                                                                         params['color_star'][0]-5*params['color_star'][0]) & (df['ABL'] >= params['ABL_star']-5*params['ABL_star_err']) & (df['ABL'] <= params['ABL_star']+5*params['ABL_star_err'])]
-        list.append(sp_calc.get_mean_track(df_load))
+        mean_track = sp_calc.get_mean_track(df_load)
+        # get_mean_track joins every two consecutive selected rows. If model rows between them were removed by the
+        # selection above (the track leaves and re-enters the box), the section is a chord across the removed part:
+        # it lies off the track and carries the whole time spent outside the box as weight. Drop these sections.
+        chord = np.diff(df_load.index.to_numpy()) > 1
+        if len(chord) == len(mean_track):
+            mean_track = mean_track[~chord]
+        list.append(mean_track)
     return pd.concat(list)
 
 
